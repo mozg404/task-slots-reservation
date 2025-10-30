@@ -2,7 +2,7 @@ init: copy-env docker-down-clear docker-pull docker-build docker-up generate-key
 up: docker-up
 down: docker-down
 restart: down up
-refresh: migrate-fresh
+refresh: clear-cache migrate-fresh seed
 
 docker-up:
 	docker compose up -d
@@ -54,6 +54,9 @@ cli:
 
 migrate-fresh:
 	docker compose exec php-cli php artisan migrate:fresh
+
+seed:
+	docker compose exec php-cli php artisan db:seed
 
 test:
 	docker compose exec php-cli php artisan test
