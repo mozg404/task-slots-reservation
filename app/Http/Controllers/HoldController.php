@@ -36,7 +36,7 @@ class HoldController extends Controller
     public function cancel(int $holdId): JsonResponse
     {
         try {
-            $holdId = $this->service->confirmHold($holdId);
+            $holdId = $this->service->cancelHold($holdId);
 
             return response()->json([
                 'status' => HoldStatus::Cancelled->value,
