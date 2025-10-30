@@ -39,8 +39,7 @@ class SlotService
                 ->select([
                     'slots.id',
                     'slots.capacity',
-                    'slots.remaining',
-                    DB::raw('COUNT(holds.id) as active_holds')
+                    DB::raw('(slots.remaining - COUNT(holds.id)) as remaining')
                 ])
                 ->leftJoin('holds', function (JoinClause $join) {
                     $join->on('slots.id', '=', 'holds.slot_id')
@@ -53,7 +52,7 @@ class SlotService
                     return [
                         'slot_id' => $slot->id,
                         'capacity' => $slot->capacity,
-                        'remaining' => $slot->remaining - $slot->active_holds,
+                        'remaining' => $slot->remaining,
                     ];
                 })
                 ->toArray();
@@ -77,8 +76,7 @@ class SlotService
             $slot = Slot::query()
                 ->select([
                     'slots.id',
-                    'slots.remaining',
-                    DB::raw('COUNT(holds.id) as active_holds')
+                    DB::raw('(slots.remaining - COUNT(holds.id)) as remaining')
                 ])
                 ->leftJoin('holds', function (JoinClause $join) {
                     $join->on('slots.id', '=', 'holds.slot_id')
@@ -94,7 +92,7 @@ class SlotService
                 throw new SlotNotFound();
             }
 
-            if ($slot->remaining - $slot->active_holds <= 0) {
+            if ($slot->remaining <= 0) {
                 throw new OversailException();
             }
 
@@ -116,6 +114,7 @@ class SlotService
         return DB::transaction(function () use ($holdId): int {
             $hold = Hold::query()
                 ->select(['id', 'slot_id'])
+                ->where('id', $holdId)
                 ->where('status', HoldStatus::Held)
                 ->where('expires_at', '>', now())
                 ->first();

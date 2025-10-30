@@ -221,12 +221,13 @@ class SlotServiceTest extends TestCase
     public function confirmHold_correctConfirmHold(): void
     {
         $slot = Slot::factory()->withData(5, 5)->create();
+        $hold2 = Hold::factory()->for($slot)->create();
         $hold = Hold::factory()->for($slot)->create();
 
         $confirmedHoldId = $this->service->confirmHold($hold->id);
 
         $this->assertIsInt($confirmedHoldId);
-        $this->assertDatabaseCount('holds', 1);
+        $this->assertDatabaseCount('holds', 2);
         $this->assertDatabaseHas('holds', [
             'id' => $confirmedHoldId,
             'status' => HoldStatus::Confirmed->value,
