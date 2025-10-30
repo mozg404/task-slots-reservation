@@ -21,6 +21,15 @@ class HoldFactory extends Factory
         ];
     }
 
+    public function withIdempotencyKey(string $idempotencyKey): self
+    {
+        return $this->state(function (array $attributes) use($idempotencyKey): array {
+            return [
+                'idempotency_key' => $idempotencyKey,
+            ];
+        });
+    }
+
     public function isExpired(): self
     {
         return $this->state(function (array $attributes) {
