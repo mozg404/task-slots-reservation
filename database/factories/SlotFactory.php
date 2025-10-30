@@ -19,4 +19,14 @@ class SlotFactory extends Factory
             'remaining' => 5,
         ];
     }
+
+    public function withData(int $capacity, int $remaining): self
+    {
+        return $this->state(function (array $attributes) use ($capacity, $remaining) {
+            return [
+                'capacity' => $capacity,
+                'remaining' => $remaining,
+            ];
+        });
+    }
 }
