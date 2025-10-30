@@ -13,7 +13,11 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        Slot::factory()->create();
-        Hold::factory()->create();
+        $slot1 = Slot::factory()->create();
+        Hold::factory()->for($slot1)->create();
+
+        $slot2 = Slot::factory()->create();
+        Hold::factory()->for($slot2)->create();
+        Hold::factory()->for($slot2)->create();
     }
 }
