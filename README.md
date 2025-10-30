@@ -1,59 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Сервис бронирования слотов
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Требования
+* Docker Compose
 
-## About Laravel
+## Стек
+* PHP8.4 + Laravel 12
+* Nginx
+* MySQL
+* Redis
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Дополнительные пакеты
+* `barryvdh/laravel-ide-helper`
+* `laravel/telescope`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Быстрый старт
+Инициализация проекта (поднятие контейнеров, .env, миграции, сид)
+```bash
+make init
+```
+Выполнение запросов через консоль
+```bash
+make life
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## API Endpoints
 
-## Learning Laravel
+### URL
+`http://localhost:8080/`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Получение активных слотов
+`GET /slots/availability`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+cURL
+```bash
+curl -X GET http://localhost:8080/slots/availability
+```
 
-## Laravel Sponsors
+Пример ответа
+```json
+[
+  { "slot_id": 1, "capacity": 5, "remaining": 4 },
+  { "slot_id": 2, "capacity": 5, "remaining": 3 }
+]
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Создание брони
+`POST /slots/{id}/hold`
 
-### Premium Partners
+cURL
+```bash
+curl -X POST http://localhost:8080/slots/1/hold \
+-H "Idempotency-Key: 019a3462-de2f-7f81-a8d1-74a6073cfaeb"
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Пример ответа
+```json
+{
+  "status": "held",
+  "hold_id": 4
+}
+```
 
-## Contributing
+### Подтверждение брони
+`POST /holds/{id}/confirm`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+cURL
+```bash
+curl -X POST http://localhost:8080/holds/2/confirm
+```
 
-## Code of Conduct
+Пример ответа
+```json
+{
+  "status": "confirmed",
+  "hold_id": 2
+}
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Отмена брони
+`DELETE /holds/{id}`
 
-## Security Vulnerabilities
+cURL
+```bash
+curl -X DELETE http://localhost:8080/holds/3
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Пример ответа
+```json
+{
+  "status": "cancelled",
+  "hold_id": 3
+}
+```
 
-## License
+## Доступные команды Make
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+make init               # Полная инициализация проекта
+make up                 # Запуск контейнеров
+make down               # Остановка контейнеров
+make restart            # Перезапуск контейнеров
+make refresh            # Сброс БД и миграции
+make life               # Обновление и тестовые запросы
+make test               # Запуск тестов
+make cli                # Вход в PHP CLI контейнер
+make clear-cache        # Очистка кэша Laravel
+make migrate-fresh      # Свежие миграции БД
+make seed               # Заполнение БД данными
+make composer-install   # Установка зависимостей
+make generate-key       # Генерация APP_KEY
+make copy-env           # Копирование .env файла
+make docker-up          # Запуск Docker контейнеров
+make docker-down        # Остановка Docker контейнеров
+make docker-down-clear  # Остановка с удалением volumes
+make docker-pull        # Загрузка Docker образов
+make docker-build       # Сборка Docker образов
+make wait-for-db        # Ожидание MySQL готовности
+make wait-for-redis     # Ожидание Redis готовности
+make generate-phpdoc    # Генерация PHPDoc
+make curl               # Все тестовые HTTP запросы
+make curl-get           # Получение доступных слотов
+make curl-store         # Создание удержания слота
+make curl-idempotency   # Проверка идемпотентности
+make curl-confirm       # Подтверждение удержания
+make curl-cancel        # Отмена удержания
+```
