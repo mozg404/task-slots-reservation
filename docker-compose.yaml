@@ -43,7 +43,6 @@ services:
 
   mysql:
     image: mysql:8.0
-    container_name: laravel_mysql
     restart: unless-stopped
     volumes:
       - mysql:/var/lib/mysql
@@ -65,7 +64,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: laravel_redis
     restart: unless-stopped
     ports:
       - "6379:6379"

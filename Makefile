@@ -1,4 +1,4 @@
-init: copy-env docker-down-clear docker-pull docker-build docker-up generate-key wait-for-db wait-for-redis composer-install clear-cache refresh
+init: copy-env docker-down-clear docker-pull docker-build docker-up wait-for-db wait-for-redis composer-install generate-key clear-cache refresh
 up: docker-up
 down: docker-down
 restart: down up
