@@ -20,4 +20,31 @@ class HoldFactory extends Factory
             'expires_at' => now()->addMinutes(5),
         ];
     }
+
+    public function isExpired(): self
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'expires_at' => now()->subMinutes(1),
+            ];
+        });
+    }
+
+    public function isCancelled(): self
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'status' => HoldStatus::Cancelled,
+            ];
+        });
+    }
+
+    public function isConfirmed(): self
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'status' => HoldStatus::Confirmed,
+            ];
+        });
+    }
 }
