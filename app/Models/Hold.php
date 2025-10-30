@@ -43,6 +43,8 @@ class Hold extends Model
         'expires_at' => 'datetime',
     ];
 
+    protected $fillable = ['slot_id', 'idempotency_key', 'status', 'expires_at'];
+
     public function slot(): BelongsTo
     {
         return $this->belongsTo(Slot::class);
